@@ -48,7 +48,16 @@ export const useCheckoutPreview = (params: UseCheckoutPreviewParams) => {
     enabled = true,
   } = debouncedParams
 
+  const current =
+    params.sessionId === sessionId &&
+    params.useLoyaltyPoints === useLoyaltyPoints &&
+    params.applyGoldUpgrade === applyGoldUpgrade &&
+    params.seatIds.length === seatIds.length &&
+    params.seatIds.every((id, index) => id === seatIds[index])
+
   const query = useQuery({
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     queryKey: [
       'booking-checkout-preview',
       sessionId,
@@ -67,8 +76,8 @@ export const useCheckoutPreview = (params: UseCheckoutPreviewParams) => {
   })
 
   return {
-    preview: query.data,
-    isLoading: query.isLoading || query.isFetching,
+    preview: current ? query.data : undefined,
+    isLoading: !current || query.isLoading || query.isFetching,
     isError: query.isError,
     error: query.error,
   }

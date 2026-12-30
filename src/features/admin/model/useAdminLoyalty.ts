@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
+import { useState } from 'react'
+import { createPointsAdjustment } from './pointsAdjustment'
 import { adminLoyaltyService } from '@/features/admin/api/admin-loyalty.service'
 
 export const useAdminLoyalty = (userId?: string | null) => {
@@ -17,9 +19,11 @@ export const useAdminLoyalty = (userId?: string | null) => {
     enabled: !!userId,
   })
 
+  const [adjust] = useState(() =>
+    createPointsAdjustment(adminLoyaltyService.modifyPoints),
+  )
   const modifyMutation = useMutation({
-    mutationFn: (data: { userId: string; points: number; reason: string }) =>
-      adminLoyaltyService.modifyPoints(data.userId, data.points, data.reason),
+    mutationFn: adjust,
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({
         queryKey: ['admin-loyalty-balance', variables.userId],

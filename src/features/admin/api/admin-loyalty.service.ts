@@ -38,12 +38,21 @@ export const adminLoyaltyService = {
     return data.transactions
   },
 
-  modifyPoints: async (userId: string, points: number, reason: string) => {
-    const { data } = await api.post('/admin/loyalty/modify-points', {
-      userId,
-      points,
-      reason,
-    })
+  modifyPoints: async (
+    userId: string,
+    points: number,
+    reason: string,
+    key: string,
+  ) => {
+    const { data } = await api.post(
+      '/admin/loyalty/modify-points',
+      {
+        userId,
+        points,
+        reason,
+      },
+      { headers: { 'Idempotency-Key': key } },
+    )
     return data
   },
 

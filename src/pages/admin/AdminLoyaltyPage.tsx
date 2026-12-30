@@ -35,12 +35,14 @@ const AdminLoyaltyPage = () => {
   } = useAdminLoyalty(selectedUser?.id)
 
   const handleModify = async (points: number, reason: string) => {
-    if (!selectedUser) return
+    if (!selectedUser) return false
     try {
       await modifyPoints({ userId: selectedUser.id, points, reason })
       toast.success('Баланс успішно оновлено')
+      return true
     } catch (error) {
       toast.error((error as Error).message)
+      return false
     }
   }
 
@@ -236,6 +238,7 @@ const AdminLoyaltyPage = () => {
       </div>
 
       <ModifyLoyaltyModal
+        key={selectedUser?.id}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleModify}

@@ -244,7 +244,7 @@ const BookingPage = () => {
       : bookingCopy.checkout.previewUnavailable
   const canPay =
     canCheckout &&
-    Boolean(preview?.canCheckout) &&
+    Boolean(preview?.canCheckout && preview.quoteId) &&
     !isPreviewError &&
     !isPreviewLoading
   const formatAmount = (amount?: number) =>
@@ -264,7 +264,8 @@ const BookingPage = () => {
     Boolean(loyaltyPointsBlockedReason)
 
   const handleSubmitOrder = async () => {
-    await submitOrder(useLoyaltyPoints, applyGoldUpgrade)
+    if (!canPay || !preview?.quoteId) return
+    await submitOrder(preview.quoteId, useLoyaltyPoints, applyGoldUpgrade)
   }
 
   return (

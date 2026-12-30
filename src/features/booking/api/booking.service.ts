@@ -1,3 +1,4 @@
+import { AxiosError, isAxiosError } from 'axios'
 import { api } from '@/shared/api/axios'
 
 // The legacy POST /orders endpoint returns a GUID on successful checkout.
@@ -8,6 +9,7 @@ export interface CreateOrderPayload {
   seatIds: string[]
   useLoyaltyPoints: boolean
   applyGoldUpgrade: boolean
+  quoteId: string
   paymentToken?: string
 }
 
@@ -19,6 +21,7 @@ export interface CheckoutPreviewRequest {
 }
 
 export interface CheckoutPreviewResponse {
+  quoteId: string | null
   currency: string
   canCheckout: boolean
   originalAmount: number
@@ -81,16 +84,33 @@ export const bookingService = {
     seatIds,
     useLoyaltyPoints,
     applyGoldUpgrade,
+    quoteId,
     paymentToken = 'dummy_token',
   }: CreateOrderPayload): Promise<CreateOrderResponse> => {
-    const { data } = await api.post<CreateOrderResponse>('/orders', {
-      sessionId,
-      seatIds,
-      useLoyaltyPoints,
-      applyGoldUpgrade,
-      paymentToken,
-    })
+    const { data } = await api.post<CreateOrderResponse>(
+      '/orders',
+      {
+        sessionId,
+        seatIds,
+        useLoyaltyPoints,
+        applyGoldUpgrade,
+        paymentToken,
+        quoteId,
+      },
+      { headers: { 'Idempotency-Key': quoteId } },
+    )
     return data
   },
+}
 
+// Repeat the same confirmation before seat reconciliation can discard sold seats.
+export const checkoutMutation = {
+  mutationFn: bookingService.createOrder,
+  retry: (failures: number, error: unknown) =>
+    failures === 0 &&
+    isAxiosError(error) &&
+    !error.response &&
+    (error.code === AxiosError.ERR_NETWORK ||
+      error.code === AxiosError.ECONNABORTED ||
+      error.code === AxiosError.ETIMEDOUT),
 }

@@ -17,16 +17,10 @@ import { moviesService } from '@/entities/movie/api/movies.service'
 import { sessionsService } from '@/entities/session/api/sessions.service'
 import type { Session } from '@/entities/session/model/session.types'
 import { useAuth } from '@/features/auth/model/AuthContext'
-import { bookingService } from '@/features/booking/api/booking.service'
+import { isAxiosError } from 'axios'
+import { bookingService, checkoutMutation } from '@/features/booking/api/booking.service'
 import { ticketHub } from '@/features/booking/api/signalr.service'
 import { useToast } from '@/shared/ui/toast/ToastContext'
-
-interface CreateOrderPayload {
-  sessionId: string
-  seatIds: string[]
-  useLoyaltyPoints: boolean
-  applyGoldUpgrade: boolean
-}
 
 interface BookingQueryData {
   session: Session
@@ -150,13 +144,7 @@ export const useBooking = (movieId?: string) => {
     }
   }, [selectedSessionId, step === 1 || step === 4, refreshOccupancy])
 
-  const createOrderMutation = useMutation({
-    mutationFn: (payload: CreateOrderPayload) =>
-      bookingService.createOrder({
-        ...payload,
-        paymentToken: 'test_token',
-      }),
-  })
+  const createOrderMutation = useMutation(checkoutMutation)
 
   const occupancyById = new Map(
     occupancy.data?.seats.map(seat => [normalizeId(seat.id), seat]),
@@ -207,6 +195,7 @@ export const useBooking = (movieId?: string) => {
   }
 
   const submitOrder = async (
+    quoteId: string,
     useLoyaltyPoints: boolean,
     applyGoldUpgrade: boolean,
   ) => {
@@ -242,6 +231,8 @@ export const useBooking = (movieId?: string) => {
         return
       owner.setSubmitting(true)
       await createOrderMutation.mutateAsync({
+        paymentToken: 'test_token',
+        quoteId,
         sessionId,
         seatIds: seats.seats.map(seat => seat.id),
         useLoyaltyPoints,
@@ -260,6 +251,9 @@ export const useBooking = (movieId?: string) => {
       }
     } catch (error: unknown) {
       if (currentSelection.current === owner && owner.isActive()) {
+        if (isAxiosError<{ code?: string }>(error) && error.response?.data?.code === 'Order.QuoteChanged') {
+          void queryClient.invalidateQueries({ queryKey: ['booking-checkout-preview', sessionId] })
+        }
         toast.error(
           error instanceof Error
             ? error.message

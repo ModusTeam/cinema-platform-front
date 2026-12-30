@@ -18,7 +18,7 @@ type ModifyFormData = z.infer<typeof modifySchema>
 interface ModifyLoyaltyModalProps {
   isOpen: boolean
   onClose: () => void
-  onSubmit: (points: number, reason: string) => Promise<void>
+  onSubmit: (points: number, reason: string) => Promise<boolean>
   userName: string
 }
 
@@ -44,7 +44,7 @@ const ModifyLoyaltyModal = ({
 
   const handleFormSubmit = async (data: ModifyFormData) => {
     const finalPoints = data.action === 'add' ? data.points : -data.points
-    await onSubmit(finalPoints, data.reason)
+    if (!(await onSubmit(finalPoints, data.reason))) return
     reset()
     onClose()
   }
