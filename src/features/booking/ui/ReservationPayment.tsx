@@ -1,7 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ordersService } from '@/entities/order/api/orders.service'
-import type { OrderItem } from '@/entities/order/model/order.types'
+import { useToast } from '@/shared/ui/toast/ToastContext'
+import { normalizeId } from '@/shared/lib/normalizeId'
+import { getBookingOrderResult } from '../lib/orderResult'
+import { bookingCopy } from '../config/booking.copy'
+import { OrderStatus, type OrderItem } from '@/entities/order/model/order.types'
 import {
   bookingService,
   checkoutMutation,
@@ -27,6 +31,7 @@ export default function ReservationPayment({
   sessionStart,
 }: Props) {
   const client = useQueryClient()
+  const toast = useToast()
   const [quote, setQuote] = useState<ReservationQuote | null>(
     initial?.quote ?? null,
   )
@@ -117,12 +122,25 @@ export default function ReservationPayment({
           return
         }
         await payment.mutateAsync(quote)
-        setMessage('Оплата успішна. Квитки доступні в кабінеті.')
+        const current = await ordersService.getStatus(orderId).catch(() => null)
+        const status =
+          current && normalizeId(current.id) === normalizeId(orderId)
+            ? current.status
+            : undefined
+        const text =
+          status && Object.values<string>(OrderStatus).includes(status)
+            ? getBookingOrderResult(status).title
+            : bookingCopy.result.unavailable
+        setMessage(text)
+        if (status === OrderStatus.Paid) toast.success(text)
+        else toast.warning(text)
         void client.invalidateQueries({ queryKey: ['loyalty-profile'] })
         void client.invalidateQueries({ queryKey: ['loyalty-transactions'] })
       } else {
         await cancel.mutateAsync(orderId)
-        setMessage('Бронювання скасовано.')
+        const text = 'Бронювання скасовано.'
+        setMessage(text)
+        toast.success(text)
       }
       setFinished(true)
       void client.invalidateQueries({ queryKey: ['session-seat-availability'] })
@@ -135,11 +153,12 @@ export default function ReservationPayment({
         setNow(Date.now())
         return
       }
-      setMessage(
+      const failure =
         action === 'pay'
           ? 'Оплату не підтверджено. Перевірте стан замовлення в кабінеті.'
-          : 'Не вдалося оновити бронювання. Перевірте його стан у кабінеті.',
-      )
+          : 'Не вдалося оновити бронювання. Перевірте його стан у кабінеті.'
+      setMessage(failure)
+      toast.error(failure)
       if (action === 'pay') {
         setFinished(true)
         if (order) {
@@ -171,7 +190,7 @@ export default function ReservationPayment({
     return null
   const expired = expiresAt !== undefined && expiresAt <= now
   return (
-    <section className='space-y-3 rounded-xl bg-white/5 p-4 text-sm text-white'>
+    <section className='space-y-3 rounded-xl bg-[var(--bg-card)] p-4 text-sm text-[var(--text-main)]'>
       {quote && (
         <div aria-live='polite' className='space-y-1'>
           {goldRejected && (
@@ -201,7 +220,7 @@ export default function ReservationPayment({
         <div className='flex flex-wrap gap-3'>
           <button
             type='button'
-            className='rounded-lg bg-white px-4 py-2 font-semibold text-black disabled:opacity-50'
+            className='rounded-lg bg-[var(--text-main)] px-4 py-2 font-semibold text-[var(--bg-card)] disabled:opacity-50'
             disabled={pending || (quote !== null && !quote.canCheckout)}
             onClick={() => void run(quote ? 'pay' : 'preview')}
           >
@@ -210,7 +229,7 @@ export default function ReservationPayment({
           {canCancelReservation(start, now) && (
             <button
               type='button'
-              className='rounded-lg border border-white/30 px-4 py-2'
+              className='rounded-lg border border-[var(--border-default)] px-4 py-2'
               disabled={pending}
               onClick={() => void run('cancel')}
             >

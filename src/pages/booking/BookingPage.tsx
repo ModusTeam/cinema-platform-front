@@ -78,7 +78,7 @@ const BookingExperience = ({ movieId }: { movieId: string }) => {
   if (booking.isLoading || booking.isResolvingHandoff) return <BookingLoading />
   if (booking.recovery) {
     return (
-      <main className='mx-auto max-w-xl space-y-5 px-4 py-16'>
+      <section className='mx-auto max-w-xl space-y-5 px-4 py-16 text-[var(--text-main)]'>
         <h1 className='text-2xl font-bold'>{movie?.title}</h1>
         <p>Оновлена пропозиція для вашого бронювання</p>
         <ReservationPayment
@@ -88,7 +88,7 @@ const BookingExperience = ({ movieId }: { movieId: string }) => {
         <Link to='/profile' className='inline-block underline'>
           Перейти до кабінету
         </Link>
-      </main>
+      </section>
     )
   }
   if (!movie)

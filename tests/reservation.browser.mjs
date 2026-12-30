@@ -67,6 +67,11 @@ export async function verifyReservationRecovery(
     const paid = page.waitForResponse(r =>
       r.url().endsWith('/orders/' + orderId + '/checkout'),
     )
+    const status = page.waitForResponse(
+      r =>
+        r.url().endsWith('/orders/' + orderId + '/status') &&
+        r.request().method() === 'GET',
+    )
     await confirm.click()
     const result = await paid
     assert.equal(result.status(), 200)
@@ -79,6 +84,9 @@ export async function verifyReservationRecovery(
       calls[1].headers()['idempotency-key'],
     )
     assert.ok(calls[1].headers()['idempotency-key'])
+    const verified = await (await status).json()
+    assert.equal(verified.id, orderId)
+    assert.equal(verified.status, 'Paid')
     const orders = page.waitForResponse(
       r => r.url().endsWith('/api/orders') && r.request().method() === 'GET',
     )
