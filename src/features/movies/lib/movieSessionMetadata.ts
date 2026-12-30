@@ -1,5 +1,8 @@
 import type { HallSummaryDto } from '@/entities/hall/api/halls.service'
-import { canBookSession, type Session } from '@/entities/session/model/session.types'
+import {
+  canBookSession,
+  type Session,
+} from '@/entities/session/model/session.types'
 import type { Movie } from '@/entities/movie/model/movie.types'
 
 interface MovieWithMeta extends Movie {

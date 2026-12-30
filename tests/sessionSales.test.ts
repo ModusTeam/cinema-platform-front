@@ -24,7 +24,7 @@ test('a session without a quoted price does not advertise a fixed tariff', () =>
       }),
     )
   expect(render()).not.toContain('150 ₴')
-  expect(render()).toContain('Ціна після вибору місця')
+  expect(render()).toContain('Ціна при оформленні')
   expect(render(160)).toContain('160 ₴')
 })
 

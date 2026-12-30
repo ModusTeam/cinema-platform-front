@@ -1,17 +1,3 @@
-import {
-  Award,
-  BadgeCheck,
-  CalendarClock,
-  Clock,
-  Coins,
-  Flame,
-  Medal,
-  Star,
-  Ticket,
-  Trophy,
-  type LucideIcon,
-} from 'lucide-react'
-
 import type {
   AchievementCategoryKey,
   AchievementRarityKey,
@@ -25,15 +11,15 @@ export const ACHIEVEMENT_CATEGORY_OPTIONS = [
   { value: 4, key: 'time', label: 'Час' },
   { value: 5, key: 'special', label: 'Спеціальні' },
   { value: 6, key: 'streak', label: 'Серія' },
-  { value: 7, key: 'secret', label: 'Secret' },
+  { value: 7, key: 'secret', label: 'Секретні' },
 ] as const
 
 export const ACHIEVEMENT_RARITY_OPTIONS = [
-  { value: 1, key: 'common', label: 'Common' },
-  { value: 2, key: 'uncommon', label: 'Uncommon' },
-  { value: 3, key: 'rare', label: 'Rare' },
-  { value: 4, key: 'epic', label: 'Epic' },
-  { value: 5, key: 'legendary', label: 'Legendary' },
+  { value: 1, key: 'common', label: 'Звичайне' },
+  { value: 2, key: 'uncommon', label: 'Незвичайне' },
+  { value: 3, key: 'rare', label: 'Рідкісне' },
+  { value: 4, key: 'epic', label: 'Епічне' },
+  { value: 5, key: 'legendary', label: 'Легендарне' },
 ] as const
 
 export const ACHIEVEMENT_STRATEGY_OPTIONS = [
@@ -100,61 +86,5 @@ export const getAchievementStrategyLabel = (value: number | string) => {
   const key = resolveAchievementStrategy(value)
   return (
     ACHIEVEMENT_STRATEGY_OPTIONS.find(item => item.key === key)?.label || 'Інше'
-  )
-}
-
-const ICONS_BY_NAME: Record<string, LucideIcon> = {
-  award: Award,
-  badge: BadgeCheck,
-  badge_check: BadgeCheck,
-  calendar: CalendarClock,
-  clock: Clock,
-  coins: Coins,
-  flame: Flame,
-  medal: Medal,
-  star: Star,
-  ticket: Ticket,
-  trophy: Trophy,
-}
-
-const ICONS_BY_CATEGORY: Partial<Record<AchievementCategoryKey, LucideIcon>> = {
-  visits: Ticket,
-  spending: Coins,
-  tier: BadgeCheck,
-  time: Clock,
-  special: Star,
-  streak: Flame,
-  secret: Trophy,
-}
-
-const ICONS_BY_RARITY: Partial<Record<AchievementRarityKey, LucideIcon>> = {
-  epic: Medal,
-  legendary: Trophy,
-}
-
-export const resolveAchievementIcon = (
-  iconName?: string,
-  category?: AchievementCategoryKey | number | string,
-  rarity?: AchievementRarityKey | number | string,
-): LucideIcon => {
-  const normalizedIcon = iconName
-    ?.trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '_')
-    .replace(/^_+|_+$/g, '')
-
-  if (normalizedIcon && ICONS_BY_NAME[normalizedIcon]) {
-    return ICONS_BY_NAME[normalizedIcon]
-  }
-
-  const resolvedRarity =
-    rarity === undefined ? undefined : resolveAchievementRarity(rarity)
-  const resolvedCategory =
-    category === undefined ? undefined : resolveAchievementCategory(category)
-
-  return (
-    (resolvedRarity && ICONS_BY_RARITY[resolvedRarity]) ||
-    (resolvedCategory && ICONS_BY_CATEGORY[resolvedCategory]) ||
-    Trophy
   )
 }

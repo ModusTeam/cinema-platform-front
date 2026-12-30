@@ -1,7 +1,7 @@
-import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-
 import { useState } from 'react'
 import { createPointsAdjustment } from './pointsAdjustment'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
 import { adminLoyaltyService } from '@/features/admin/api/admin-loyalty.service'
 
 export const useAdminLoyalty = (userId?: string | null) => {
@@ -9,13 +9,19 @@ export const useAdminLoyalty = (userId?: string | null) => {
 
   const balanceQuery = useQuery({
     queryKey: ['admin-loyalty-balance', userId],
-    queryFn: userId ? () => adminLoyaltyService.getUserBalance(userId) : skipToken,
+    queryFn: () => {
+      if (!userId) throw new Error('Оберіть користувача')
+      return adminLoyaltyService.getUserBalance(userId)
+    },
     enabled: !!userId,
   })
 
   const historyQuery = useQuery({
     queryKey: ['admin-loyalty-history', userId],
-    queryFn: userId ? () => adminLoyaltyService.getTransactionHistory(userId) : skipToken,
+    queryFn: () => {
+      if (!userId) throw new Error('Оберіть користувача')
+      return adminLoyaltyService.getTransactionHistory(userId)
+    },
     enabled: !!userId,
   })
 

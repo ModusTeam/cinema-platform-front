@@ -1,9 +1,8 @@
-import { isAxiosError } from 'axios'
 import {
-  useQuery,
-  useMutation,
-  useQueryClient,
   keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
 } from '@tanstack/react-query'
 import { adminSessionsService } from '@/features/admin/api/admin-sessions.service'
 
@@ -57,18 +56,9 @@ export const useSessions = () => {
     try {
       await rescheduleMutation.mutateAsync({ id, newDateIso })
       return { success: true }
-    } catch (e) {
-      const description = isAxiosError<{ errors?: { Description?: unknown } }>(
-        e,
-      )
-        ? e.response?.data?.errors?.Description
-        : undefined
+    } catch (error) {
       const msg =
-        typeof description === 'string'
-          ? description
-          : e instanceof Error
-            ? e.message
-            : 'Не вдалося перенести сеанс'
+        error instanceof Error ? error.message : 'Не вдалося перенести сеанс'
       return { success: false, error: msg }
     }
   }

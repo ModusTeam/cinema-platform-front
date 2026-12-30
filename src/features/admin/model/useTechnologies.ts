@@ -1,11 +1,15 @@
-import { adminErrorMessage } from '../api/adminError'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { technologiesService } from '@/entities/hall/api/technologies.service'
 
 export const useTechnologies = () => {
   const queryClient = useQueryClient()
 
-  const { data: technologies = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: technologies = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['technologies'],
     queryFn: technologiesService.getAll,
     staleTime: Infinity,
@@ -24,7 +28,7 @@ export const useTechnologies = () => {
       await createMutation.mutateAsync({ name, type })
       return { success: true }
     } catch (error) {
-      const msg = adminErrorMessage(error, 'Помилка створення')
+      const msg = error instanceof Error ? error.message : 'Помилка створення'
       return { success: false, error: msg }
     }
   }

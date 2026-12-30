@@ -1,5 +1,4 @@
-import { adminErrorMessage } from '../api/adminError'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { genresService } from '@/features/admin/api/genres.service'
 
 export const useGenres = () => {
@@ -44,7 +43,8 @@ export const useGenres = () => {
       await createMutation.mutateAsync({ externalId, name })
       return { success: true }
     } catch (error) {
-      const msg = adminErrorMessage(error, 'Помилка створення жанру')
+      const msg =
+        error instanceof Error ? error.message : 'Помилка створення жанру'
       return { success: false, error: msg }
     }
   }
@@ -54,7 +54,7 @@ export const useGenres = () => {
       await updateMutation.mutateAsync({ id, name })
       return { success: true }
     } catch (error) {
-      const msg = adminErrorMessage(error, 'Помилка оновлення')
+      const msg = error instanceof Error ? error.message : 'Помилка оновлення'
       return { success: false, error: msg }
     }
   }
@@ -63,8 +63,11 @@ export const useGenres = () => {
     try {
       await deleteMutation.mutateAsync(id)
       return { success: true }
-    } catch {
-      return { success: false, error: 'Помилка видалення' }
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Помилка видалення',
+      }
     }
   }
 

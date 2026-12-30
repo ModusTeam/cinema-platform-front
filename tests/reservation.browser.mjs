@@ -22,7 +22,7 @@ export async function verifyReservationRecovery(
     const initial = page.waitForResponse(
       r => r.url().endsWith('/api/orders') && r.request().method() === 'POST',
     )
-    await page.getByRole('button', { name: 'Оплатити замовлення' }).click()
+    await page.getByRole('button', { name: 'Підтвердити замовлення' }).click()
     await race?.()
     const response = await initial
     assert.equal(response.status(), 409)
@@ -94,8 +94,8 @@ export async function verifyReservationRecovery(
         matches[0].tickets.every(t => t.status === 'Valid'),
     )
     const card = page.locator('[data-order-id="' + orderId + '"]')
-    await card.getByRole('button', { name: 'Квитки', exact: true }).click()
-    await card.locator('svg[width="96"]').first().waitFor()
+    await card.locator('summary').click()
+    await card.locator('details svg:has(title)').first().waitFor()
     return orderId
   } finally {
     page.off('request', observe)

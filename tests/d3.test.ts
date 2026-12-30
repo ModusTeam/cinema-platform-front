@@ -1,13 +1,15 @@
-import { expect, mock, test } from 'bun:test'
+import { afterEach, beforeEach, expect, mock, spyOn, test } from 'bun:test'
 import { AxiosError } from 'axios'
 import { MutationObserver, QueryClient } from '@tanstack/react-query'
+
+import { api } from '@/shared/api/axios'
 
 const calls: { path: string; body: object; key?: string }[] = []
 let offline = false
 let lostResponse = false
-mock.module('@/shared/api/axios', () => ({
-  api: {
-    post: async (
+beforeEach(() => {
+  spyOn(api, 'post').mockImplementation(
+    async (
       path: string,
       body: object,
       config?: { headers: Record<string, string> },
@@ -20,8 +22,13 @@ mock.module('@/shared/api/axios', () => ({
       if (offline) throw new Error('offline')
       return { data: 'ok' }
     },
-  },
-}))
+  )
+})
+afterEach(() => {
+  mock.restore()
+  offline = false
+  lostResponse = false
+})
 const { bookingService } = await import(
   '@/features/booking/api/booking.service'
 )

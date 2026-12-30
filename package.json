@@ -12,8 +12,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource-variable/golos-text": "^5.3.0",
     "@fontsource-variable/montserrat": "^5.3.0",
+    "@fontsource-variable/roboto-condensed": "^5.3.0",
     "@hookform/resolvers": "^5.2.2",
+    "@iconify-icons/withicons-retro": "^2.0.0",
+    "@iconify/react": "^6.0.4",
     "@microsoft/signalr": "^10.0.0",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-query": "^5.90.20",
@@ -21,6 +25,7 @@
     "clsx": "^2.1.1",
     "date-fns": "^4.1.0",
     "jwt-decode": "^4.0.0",
+    "lenis": "^1.3.27",
     "lucide-react": "^0.562.0",
     "motion": "^12.34.0",
     "qrcode.react": "^4.2.0",
