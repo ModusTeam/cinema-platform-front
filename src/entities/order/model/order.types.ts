@@ -35,6 +35,8 @@ export interface TicketDto {
 }
 
 export interface OrderDto {
+  sessionId?: string
+  seatIds?: string[]
   id: string
   createdAt: string
   totalAmount: number
@@ -50,6 +52,9 @@ export interface MyOrdersVm {
 }
 
 export interface OrderItem {
+  sessionId?: string
+  seatIds?: string[]
+  createdAt: string
   id: string
   bookingId: string
   totalPrice: number

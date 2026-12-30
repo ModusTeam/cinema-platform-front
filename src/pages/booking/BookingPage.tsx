@@ -10,6 +10,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/model/AuthContext'
+import ReservationPayment from '@/features/booking/ui/ReservationPayment'
 import { useCheckoutPreview } from '@/features/booking/api/useCheckoutPreview'
 import {
   bookingCopy,
@@ -41,6 +42,7 @@ const BookingPage = () => {
 
   const {
     step,
+    recovery,
     movie,
     sessions,
     selectedSession,
@@ -111,7 +113,7 @@ const BookingPage = () => {
     seatIds: selectedSeatIds,
     useLoyaltyPoints,
     applyGoldUpgrade,
-    enabled: step === 3,
+    enabled: !recovery && step === 3,
   })
   const {
     preview: goldUpgradeAvailabilityPreview,
@@ -121,7 +123,7 @@ const BookingPage = () => {
     seatIds: selectedSeatIds,
     useLoyaltyPoints: false,
     applyGoldUpgrade: true,
-    enabled: step === 3 && !applyGoldUpgrade,
+    enabled: !recovery && step === 3 && !applyGoldUpgrade,
   })
   const goldUpgradeAvailability = goldUpgradeAvailabilityPreview?.goldUpgrade
 
@@ -217,6 +219,19 @@ const BookingPage = () => {
       <div className='flex h-screen items-center justify-center bg-[var(--bg-main)] text-white'>
         <GridLoader className='animate-spin text-[var(--color-primary)]' />
       </div>
+    )
+  }
+
+  if (recovery) {
+    return (
+      <main className='mx-auto max-w-xl space-y-5 px-4 py-16 text-white'>
+        <h1 className='text-2xl font-bold'>{movie?.title}</h1>
+        <p>Оновлена пропозиція для вашого бронювання</p>
+        <ReservationPayment initial={recovery} sessionStart={selectedSession?.startTime} />
+        <Link to='/profile' className='inline-block underline'>
+          Перейти до кабінету
+        </Link>
+      </main>
     )
   }
 

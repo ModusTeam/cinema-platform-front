@@ -15,10 +15,16 @@ import { useSeatOccupancy } from './useSeatOccupancy'
 import type { Hall, Seat } from '@/entities/hall/model/hall.types'
 import { moviesService } from '@/entities/movie/api/movies.service'
 import { sessionsService } from '@/entities/session/api/sessions.service'
-import { canBookSession, type Session } from '@/entities/session/model/session.types'
+import {
+  canBookSession,
+  type Session,
+} from '@/entities/session/model/session.types'
 import { useAuth } from '@/features/auth/model/AuthContext'
-import { isAxiosError } from 'axios'
-import { bookingService, checkoutMutation } from '@/features/booking/api/booking.service'
+import { replacementQuote } from './reservation'
+import {
+  bookingService,
+  checkoutMutation,
+} from '@/features/booking/api/booking.service'
 import { ticketHub } from '@/features/booking/api/signalr.service'
 import { useToast } from '@/shared/ui/toast/ToastContext'
 
@@ -36,12 +42,10 @@ export const useBooking = (movieId?: string) => {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   )
-  const trackingSeats = step === 2 || step === 3
-  const occupancy = useSeatOccupancy(
-    selectedSessionId,
-    user?.id,
-    trackingSeats,
-  )
+  const [recovery, setRecovery] =
+    useState<ReturnType<typeof replacementQuote>>(null)
+  const trackingSeats = !recovery && (step === 2 || step === 3)
+  const occupancy = useSeatOccupancy(selectedSessionId, user?.id, trackingSeats)
   const { refresh: refreshOccupancy } = occupancy
   const selection = useMemo(
     () =>
@@ -252,8 +256,12 @@ export const useBooking = (movieId?: string) => {
       }
     } catch (error: unknown) {
       if (currentSelection.current === owner && owner.isActive()) {
-        if (isAxiosError<{ code?: string }>(error) && error.response?.data?.code === 'Order.QuoteChanged') {
-          void queryClient.invalidateQueries({ queryKey: ['booking-checkout-preview', sessionId] })
+        const replacement = replacementQuote(error)
+        if (replacement) {
+          owner.complete()
+          setRecovery(replacement)
+          void queryClient.invalidateQueries({ queryKey: ['my-orders'] })
+          return
         }
         toast.error(
           error instanceof Error
@@ -269,6 +277,7 @@ export const useBooking = (movieId?: string) => {
   }
 
   return {
+    recovery,
     step,
     movie,
     sessions,

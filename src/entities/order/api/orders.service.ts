@@ -14,6 +14,9 @@ const mapOrderDtoToItem = (dto: OrderDto): OrderItem | null => {
 
   return {
     id: dto.id,
+    sessionId: dto.sessionId,
+    seatIds: dto.seatIds,
+    createdAt: dto.createdAt,
     bookingId: `ORD-${dto.id.substring(0, 8).toUpperCase()}`,
     totalPrice: dto.amountPaid ?? dto.totalAmount,
     status: dto.status,
@@ -38,6 +41,10 @@ export const ordersService = {
     return allOrders
       .map(mapOrderDtoToItem)
       .filter((item): item is OrderItem => item !== null)
+  },
+
+  cancelReservation: async (orderId: string): Promise<void> => {
+    await api.post(`/orders/${orderId}/cancel-reservation`)
   },
 
   cancelOrder: async (orderId: string): Promise<void> => {

@@ -1,3 +1,4 @@
+import ReservationPayment from '@/features/booking/ui/ReservationPayment'
 import { useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -40,7 +41,8 @@ const orderStatusStyles: Record<string, string> = {
     'border-amber-400/20 bg-amber-500/15 text-amber-200',
   [OrderStatus.PaymentOutcomeUnknown]:
     'border-amber-400/20 bg-amber-500/15 text-amber-200',
-  [OrderStatus.Paid]: 'border-emerald-400/20 bg-emerald-500/15 text-emerald-200',
+  [OrderStatus.Paid]:
+    'border-emerald-400/20 bg-emerald-500/15 text-emerald-200',
   [OrderStatus.Failed]: 'border-red-400/20 bg-red-500/15 text-red-200',
   [OrderStatus.Cancelled]: 'border-white/10 bg-black/60 text-zinc-300',
   [OrderStatus.Expired]: 'border-white/10 bg-black/60 text-zinc-300',
@@ -89,7 +91,10 @@ const TicketCard = ({ order, isHistory = false }: TicketCardProps) => {
       : 'Статус невідомий')
 
   return (
-    <div className='group relative min-h-[210px] overflow-hidden rounded-2xl border border-white/5 bg-[#171717] shadow-lg transition-all duration-300 hover:border-white/10 hover:shadow-[0_0_30px_-8px_rgba(239,68,68,0.18)]'>
+    <div
+      data-order-id={order.id}
+      className='group relative min-h-[210px] overflow-hidden rounded-2xl border border-white/5 bg-[#171717] shadow-lg transition-all duration-300 hover:border-white/10 hover:shadow-[0_0_30px_-8px_rgba(239,68,68,0.18)]'
+    >
       <div
         className={`absolute inset-0 z-20 flex flex-col items-center justify-between bg-[#171717] p-4 transition-transform duration-500 ease-in-out ${
           ticketsVisible
@@ -254,6 +259,9 @@ const TicketCard = ({ order, isHistory = false }: TicketCardProps) => {
           </div>
         </div>
       </div>
+      {!isHistory && order.status === OrderStatus.Pending && (
+        <ReservationPayment order={order} />
+      )}
     </div>
   )
 }

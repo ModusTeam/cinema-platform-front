@@ -1,4 +1,5 @@
 import { AxiosError, isAxiosError } from 'axios'
+import { confirmedPayment, type ReservationQuote } from '../model/reservation'
 import { api } from '@/shared/api/axios'
 
 // The legacy POST /orders endpoint returns a GUID on successful checkout.
@@ -14,6 +15,7 @@ export interface CreateOrderPayload {
 }
 
 export interface CheckoutPreviewRequest {
+  orderId?: string
   sessionId: string
   seatIds: string[]
   useLoyaltyPoints: boolean
@@ -21,6 +23,8 @@ export interface CheckoutPreviewRequest {
 }
 
 export interface CheckoutPreviewResponse {
+  orderId?: string | null
+  expiresAtUtc?: string | null
   quoteId: string | null
   currency: string
   canCheckout: boolean
@@ -71,6 +75,15 @@ export const checkoutPreviewApi = async (
 }
 
 export const bookingService = {
+  payReservation: async (quote: ReservationQuote) => {
+    const { data } = await api.post<string>(
+      `/orders/${quote.orderId}/checkout`,
+      confirmedPayment(quote),
+      { headers: { 'Idempotency-Key': quote.quoteId } },
+    )
+    return data
+  },
+
   unlockSeat: async (sessionId: string, seatId: string): Promise<void> => {
     await api.post('/seats/unlock', { sessionId, seatId })
   },
