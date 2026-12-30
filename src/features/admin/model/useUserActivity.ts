@@ -1,3 +1,4 @@
+import { adminErrorMessage } from '../api/adminError'
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { adminUsersService } from '@/features/admin/api/admin-users.service'
@@ -52,8 +53,8 @@ export const useUserActivity = () => {
         queryKey: ['admin-user-orders', selectedUserId],
       })
     },
-    onError: (error: any) => {
-      alert(error.response?.data?.detail || 'Помилка валідації')
+    onError: (error: unknown) => {
+      alert(adminErrorMessage(error, 'Помилка валідації'))
     },
   })
 
@@ -65,9 +66,9 @@ export const useUserActivity = () => {
         queryKey: ['admin-user-orders', selectedUserId],
       })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast.error(
-        error.response?.data?.detail || 'Помилка скасування замовлення',
+        adminErrorMessage(error, 'Помилка скасування замовлення'),
       )
     },
   })

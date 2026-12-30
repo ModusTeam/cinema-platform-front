@@ -1,5 +1,5 @@
 import type { HallSummaryDto } from '@/entities/hall/api/halls.service'
-import type { Session } from '@/entities/session/model/session.types'
+import { canBookSession, type Session } from '@/entities/session/model/session.types'
 import type { Movie } from '@/entities/movie/model/movie.types'
 
 interface MovieWithMeta extends Movie {
@@ -18,8 +18,9 @@ export const addMovieSessionMetadata = (
       hall.technologies?.map(technology => technology.name) || []
   })
 
+  const available = sessions.filter(session => canBookSession(session))
   return movies.map(movie => {
-    const movieSessions = sessions.filter(
+    const movieSessions = available.filter(
       session => session.movieId === movie.id,
     )
     const technologies = new Set<string>()

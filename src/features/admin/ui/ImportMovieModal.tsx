@@ -1,3 +1,4 @@
+import { adminErrorMessage } from '../api/adminError'
 import { useState } from 'react'
 import { X, Search, Download, Image as ImageIcon, SearchX } from 'lucide-react'
 import EmptyState from '@/shared/ui/EmptyState'
@@ -56,8 +57,8 @@ const ImportMovieModal = ({
       setResults([])
       setQuery('')
       setHasSearched(false)
-    } catch (error: any) {
-      alert(error.response?.data?.detail || 'Помилка імпорту')
+    } catch (error) {
+      alert(adminErrorMessage(error, 'Помилка імпорту'))
     } finally {
       setIsImporting(null)
     }
@@ -87,7 +88,6 @@ const ImportMovieModal = ({
             />
             <input
               type='text'
-              autoFocus
               placeholder='Введіть назву фільму (напр. Dune)...'
               value={query}
               onChange={e => setQuery(e.target.value)}

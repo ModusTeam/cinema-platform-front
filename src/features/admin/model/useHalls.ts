@@ -22,7 +22,7 @@ export const useHalls = () => {
     try {
       await deleteMutation.mutateAsync(id)
       return true
-    } catch (error) {
+    } catch {
       return false
     }
   }

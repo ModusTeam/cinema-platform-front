@@ -1,3 +1,4 @@
+import { adminErrorMessage } from '../api/adminError'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { technologiesService } from '@/entities/hall/api/technologies.service'
 
@@ -22,8 +23,8 @@ export const useTechnologies = () => {
     try {
       await createMutation.mutateAsync({ name, type })
       return { success: true }
-    } catch (error: any) {
-      const msg = error.response?.data?.title || 'Помилка створення'
+    } catch (error) {
+      const msg = adminErrorMessage(error, 'Помилка створення')
       return { success: false, error: msg }
     }
   }

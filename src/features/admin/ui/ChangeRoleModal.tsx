@@ -53,7 +53,9 @@ const ChangeRoleModal = ({
         </div>
 
         <div className='grid grid-cols-2 gap-4 mb-8'>
-          <div
+          <button
+            type='button'
+            aria-pressed={selectedRole === 'User'}
             onClick={() => setSelectedRole('User')}
             className={`cursor-pointer rounded-xl border p-4 transition-all ${
               selectedRole === 'User'
@@ -78,9 +80,11 @@ const ChangeRoleModal = ({
             >
               Звичайний доступ
             </div>
-          </div>
+          </button>
 
-          <div
+          <button
+            type='button'
+            aria-pressed={selectedRole === 'Admin'}
             onClick={() => setSelectedRole('Admin')}
             className={`cursor-pointer rounded-xl border p-4 transition-all ${
               selectedRole === 'Admin'
@@ -105,7 +109,7 @@ const ChangeRoleModal = ({
             >
               Повний доступ
             </div>
-          </div>
+          </button>
         </div>
 
         <div className='flex gap-3 justify-end'>

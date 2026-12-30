@@ -5,13 +5,13 @@ import * as z from 'zod'
 import { X } from 'lucide-react'
 import { GridLoader } from '@/shared/ui/GridLoader'
 import Input from '@/shared/ui/Input'
-import { type Genre } from '@/features/admin/api/genres.service'
+import type { Genre } from '@/features/admin/api/genres.service'
 
 const genreSchema = z.object({
   externalId: z.union([z.string(), z.number(), z.null()]).transform(val => {
     if (val === '' || val === null) return null
     const parsed = Number(val)
-    return isNaN(parsed) ? null : parsed
+    return Number.isNaN(parsed) ? null : parsed
   }),
   name: z.string().min(1, "Назва обов'язкова"),
 })
@@ -44,7 +44,7 @@ const GenreModal = ({
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<GenreFormInput, any, GenreFormOutput>({
+  } = useForm<GenreFormInput, unknown, GenreFormOutput>({
     resolver: zodResolver(genreSchema),
     defaultValues: {
       externalId: '',

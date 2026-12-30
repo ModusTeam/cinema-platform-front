@@ -19,7 +19,7 @@ const MainLayout = () => {
     <div className='flex min-h-screen flex-col bg-[var(--bg-main)] text-[var(--text-main)] antialiased selection:bg-[var(--color-primary)]/30'>
       <Header />
 
-      <ScrollToTop />
+      <ScrollToTop key={location.pathname} />
       <motion.main
         key={location.pathname}
         initial={reducedMotion ? false : { opacity: 0.6 }}

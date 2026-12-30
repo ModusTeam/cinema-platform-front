@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import {
   DollarSign,
   Ticket,
@@ -19,15 +20,12 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
-import {
-  adminStatsService,
-  type DashboardStatsDto,
-} from '@/features/admin/api/admin-stats.service'
+import { adminStatsService } from '@/features/admin/api/admin-stats.service'
 
 interface StatCardProps {
   title: string
   value: string | number
-  icon: any
+  icon: typeof DollarSign
   trendPercent?: number
   isLoading: boolean
   subText?: string
@@ -87,8 +85,16 @@ const StatCard = ({
   )
 }
 
-const CustomChartTooltip = ({ active, payload, label }: any) => {
-  if (active && payload && payload.length) {
+const CustomChartTooltip = ({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean
+  payload?: { value: number }[]
+  label?: string
+}) => {
+  if (active && label && payload?.length) {
     const dateStr = new Date(label).toLocaleDateString('uk-UA', {
       day: 'numeric',
       month: 'long',
@@ -114,36 +120,22 @@ const CustomChartTooltip = ({ active, payload, label }: any) => {
 }
 
 const AdminDashboard = () => {
-  const [stats, setStats] = useState<DashboardStatsDto | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [loadError, setLoadError] = useState(false)
-  const [retryCount, setRetryCount] = useState(0)
   const [dateRange, setDateRange] = useState('30d')
-
-  useEffect(() => {
-    const fetchStats = async () => {
-      setIsLoading(true)
-      try {
-        const to = new Date()
-        const from = new Date()
-        if (dateRange === '7d') from.setDate(to.getDate() - 7)
-        if (dateRange === '30d') from.setDate(to.getDate() - 30)
-        if (dateRange === '90d') from.setDate(to.getDate() - 90)
-
-        const data = await adminStatsService.getDashboardStats(from, to)
-        setStats(data)
-        setLoadError(false)
-      } catch (error) {
-        console.error('Error fetching admin stats:', error)
-        setStats(null)
-        setLoadError(true)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    fetchStats()
-  }, [dateRange, retryCount])
+  const {
+    data: stats,
+    isLoading,
+    isError: loadError,
+    refetch,
+  } = useQuery({
+    queryKey: ['admin-dashboard', dateRange],
+    queryFn: () => {
+      const to = new Date()
+      const from = new Date(to)
+      from.setDate(to.getDate() - Number.parseInt(dateRange, 10))
+      return adminStatsService.getDashboardStats(from, to)
+    },
+    retry: false,
+  })
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('uk-UA', {
@@ -156,7 +148,7 @@ const AdminDashboard = () => {
   const chartData = stats?.salesChart || []
 
   if (!isLoading && loadError) {
-    return <UnavailableState onRetry={() => setRetryCount(count => count + 1)} />
+    return <UnavailableState onRetry={() => void refetch()} />
   }
 
   const dateFormatter = (dateStr: string) => {
@@ -323,16 +315,16 @@ const AdminDashboard = () => {
 
           <div className='space-y-4'>
             {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
+              ['first', 'second', 'third', 'fourth', 'fifth'].map(slot => (
                 <div
-                  key={i}
+                  key={slot}
                   className='h-12 w-full animate-pulse rounded bg-white/5'
                 />
               ))
             ) : stats?.topMovies && stats.topMovies.length > 0 ? (
               stats.topMovies.map((movie, idx) => (
                 <div
-                  key={idx}
+                  key={movie.movieTitle}
                   className='group flex items-center justify-between p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-white/5'
                 >
                   <div className='flex items-center gap-3 overflow-hidden'>

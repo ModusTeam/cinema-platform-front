@@ -1,5 +1,5 @@
 import { Clock } from 'lucide-react'
-import { DEFAULT_SESSION_PRICE } from '@/entities/session/config/session.constants'
+import { sessionPriceLabel } from '@/entities/session/config/session.constants'
 import type { Session } from '@/entities/session/model/session.types'
 import { bookingCopy } from '@/features/booking/config/booking.copy'
 
@@ -92,7 +92,7 @@ const SessionSelector = ({
                       <div
                         className={`text-[10px] font-medium mt-1 uppercase tracking-wide transition-colors ${isSelected ? 'text-[var(--text-main)]' : 'text-[var(--text-muted)] group-hover:text-zinc-300'}`}
                       >
-                        {session.priceBase || DEFAULT_SESSION_PRICE} ₴
+                        {sessionPriceLabel(session.priceBase)}
                       </div>
                     </button>
                   )

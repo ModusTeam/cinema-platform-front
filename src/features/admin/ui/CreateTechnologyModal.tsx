@@ -62,10 +62,11 @@ const CreateTechnologyModal = ({
           />
 
           <div className='space-y-1.5'>
-            <label className='text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider ml-1'>
+            <label htmlFor='technology-type' className='text-xs font-bold text-[var(--text-muted)] uppercase tracking-wider ml-1'>
               Тип
             </label>
             <select
+              id='technology-type'
               value={type}
               onChange={e => setType(e.target.value)}
               className='w-full rounded-xl border border-white/10 bg-[var(--bg-main)] px-4 py-3 text-sm text-white focus:border-[var(--color-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--color-primary)] appearance-none cursor-pointer'

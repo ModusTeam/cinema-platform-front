@@ -5,7 +5,7 @@ import EmptyState from '@/shared/ui/EmptyState'
 import UnavailableState from '@/shared/ui/UnavailableState'
 import { GridLoader } from '@/shared/ui/GridLoader'
 import GenreModal from '@/features/admin/ui/GenreModal'
-import { type Genre } from '@/features/admin/api/genres.service'
+import type { Genre } from '@/features/admin/api/genres.service'
 
 const GenresPage = () => {
   const { genres, isLoading, isError, refetch, createGenre, updateGenre, deleteGenre } =

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { movieCopy } from '@/entities/movie/config/movie.copy'
 import { getMovieGenres } from '@/entities/movie/lib/movieGenres'
 import { type Movie, MovieStatus } from '@/entities/movie/model/movie.types'
-import { DEFAULT_SESSION_PRICE } from '@/entities/session/config/session.constants'
+import { sessionPriceLabel } from '@/entities/session/config/session.constants'
 import type { Session } from '@/entities/session/model/session.types'
 
 interface MovieCardProps {
@@ -77,8 +77,7 @@ const MovieCard = ({ movie, sessions, technologies }: MovieCardProps) => {
                 displaySessions.map(st => (
                   <Link
                     key={st.id}
-                    to={`/booking/${movie.id}`}
-                    state={{ sessionId: st.id }}
+                    to={`/booking/${movie.id}?sessionId=${encodeURIComponent(st.id)}`}
                     className='bg-white/5 hover:bg-[var(--color-primary)] hover:text-white border border-white/10 hover:border-[var(--color-primary)] rounded-lg px-2.5 py-1.5 text-center transition-colors duration-200 motion-reduce:transition-none flex-grow sm:flex-grow-0 min-w-[55px] group/btn'
                   >
                     <span className='block text-sm font-bold leading-none mb-0.5'>
@@ -88,7 +87,7 @@ const MovieCard = ({ movie, sessions, technologies }: MovieCardProps) => {
                       })}
                     </span>
                     <span className='block text-[9px] opacity-60 font-medium group-hover/btn:opacity-100'>
-                      {st.priceBase || DEFAULT_SESSION_PRICE} ₴
+                      {sessionPriceLabel(st.priceBase)}
                     </span>
                   </Link>
                 ))

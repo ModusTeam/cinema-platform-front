@@ -14,6 +14,7 @@ interface SessionDto {
   movieId: string
   hallId: string
   startTime: string
+  salesOpenAt?: string | null
   endTime?: string
   status?: string
   price?: number
@@ -52,6 +53,7 @@ export const sessionsService = {
         movieId: session.movieId,
         hallId: session.hallId,
         startTime: session.startTime,
+        salesOpenAt: session.salesOpenAt,
         endTime: session.endTime || session.startTime,
         status: session.status || SessionStatus.Scheduled,
         priceBase: session.price,
@@ -72,6 +74,7 @@ export const sessionsService = {
     return {
       id: data.id,
       startTime: data.startTime,
+      salesOpenAt: data.salesOpenAt,
       endTime: data.endTime,
       status: data.status,
       movieId: data.movieId,

@@ -1,3 +1,4 @@
+import { adminErrorMessage } from '../api/adminError'
 import {
   useQuery,
   useQueries,
@@ -58,8 +59,8 @@ export const usePricings = () => {
     try {
       await createMutation.mutateAsync(name)
       return { success: true }
-    } catch (error: any) {
-      const msg = error.response?.data?.title || 'Failed to create pricing'
+    } catch (error) {
+      const msg = adminErrorMessage(error, 'Failed to create pricing')
       return { success: false, error: msg }
     }
   }
@@ -68,8 +69,8 @@ export const usePricings = () => {
     try {
       await updateMutation.mutateAsync({ id, rules })
       return { success: true }
-    } catch (error: any) {
-      const msg = error.response?.data?.title || 'Failed to update rules'
+    } catch (error) {
+      const msg = adminErrorMessage(error, 'Failed to update rules')
       return { success: false, error: msg }
     }
   }

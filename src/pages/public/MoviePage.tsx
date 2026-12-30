@@ -1,5 +1,5 @@
 import { useParams } from 'react-router-dom'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { moviesService } from '@/entities/movie/api/movies.service'
 import MovieDetails from '@/widgets/movie-details/ui/MovieDetails'
 import NotFoundPage from '@/pages/public/NotFoundPage'
@@ -18,7 +18,7 @@ const MoviePage = () => {
     refetch,
   } = useQuery({
     queryKey: ['movie', id],
-    queryFn: () => moviesService.getById(id!),
+    queryFn: id ? () => moviesService.getById(id) : skipToken,
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
   })

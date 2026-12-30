@@ -41,8 +41,8 @@ const UserActivityPage = () => {
     return users.filter(
       u =>
         u.email?.toLowerCase().includes(lowerTerm) ||
-        (u.firstName && u.firstName.toLowerCase().includes(lowerTerm)) ||
-        (u.lastName && u.lastName.toLowerCase().includes(lowerTerm)) ||
+        u.firstName?.toLowerCase().includes(lowerTerm) ||
+        u.lastName?.toLowerCase().includes(lowerTerm) ||
         u.id.toLowerCase().includes(lowerTerm),
     )
   }, [users, userSearchTerm])

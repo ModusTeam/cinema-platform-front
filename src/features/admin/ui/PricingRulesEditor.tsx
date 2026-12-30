@@ -4,9 +4,9 @@ import { GridLoader } from '@/shared/ui/GridLoader'
 import EmptyState from '@/shared/ui/EmptyState'
 import UnavailableState from '@/shared/ui/UnavailableState'
 import { Tag } from 'lucide-react'
-import {
-  type PricingDetailsDto,
-  type SetPricingRuleDto,
+import type {
+  PricingDetailsDto,
+  SetPricingRuleDto,
 } from '@/features/admin/api/admin-pricings.service'
 import { seatTypesService } from '@/entities/hall/api/seat-types.service'
 import { useQuery } from '@tanstack/react-query'
@@ -64,7 +64,7 @@ const PricingRulesEditor = ({
 
   const handlePriceChange = (day: number, typeId: string, value: string) => {
     const numValue = parseFloat(value)
-    if (isNaN(numValue)) return
+    if (Number.isNaN(numValue)) return
 
     const key = `${day}${SEPARATOR}${typeId}`
     setMatrix(prev => ({ ...prev, [key]: numValue }))
@@ -87,7 +87,7 @@ const PricingRulesEditor = ({
 
       if (dayStr && typeId) {
         rules.push({
-          dayOfWeek: parseInt(dayStr),
+          dayOfWeek: Number.parseInt(dayStr, 10),
           seatTypeId: typeId,
           price: price,
         })

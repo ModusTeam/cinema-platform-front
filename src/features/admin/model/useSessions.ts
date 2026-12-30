@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios'
 import {
   useQuery,
   useMutation,
@@ -9,7 +10,12 @@ import { adminSessionsService } from '@/features/admin/api/admin-sessions.servic
 export const useSessions = () => {
   const queryClient = useQueryClient()
 
-  const { data: sessions = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: sessions = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['admin-sessions'],
     queryFn: () => adminSessionsService.getAll(1, 100),
     placeholderData: keepPreviousData,
@@ -42,7 +48,7 @@ export const useSessions = () => {
     try {
       await deleteMutation.mutateAsync(id)
       return true
-    } catch (e) {
+    } catch {
       return false
     }
   }
@@ -51,8 +57,18 @@ export const useSessions = () => {
     try {
       await rescheduleMutation.mutateAsync({ id, newDateIso })
       return { success: true }
-    } catch (e: any) {
-      const msg = e.response?.data?.errors?.Description || e.message
+    } catch (e) {
+      const description = isAxiosError<{ errors?: { Description?: unknown } }>(
+        e,
+      )
+        ? e.response?.data?.errors?.Description
+        : undefined
+      const msg =
+        typeof description === 'string'
+          ? description
+          : e instanceof Error
+            ? e.message
+            : 'Не вдалося перенести сеанс'
       return { success: false, error: msg }
     }
   }

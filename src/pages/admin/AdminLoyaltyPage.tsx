@@ -79,6 +79,7 @@ const AdminLoyaltyPage = () => {
             <div className='flex flex-col gap-1'>
               {userList.map(user => (
                 <button
+                  type='button'
                   key={user.id}
                   onClick={() => setSelectedUser(user)}
                   className={clsx(
@@ -161,6 +162,7 @@ const AdminLoyaltyPage = () => {
                 </div>
                 <div className='h-10 w-px bg-white/10' />
                 <button
+                  type='button'
                   onClick={() => setIsModalOpen(true)}
                   className='rounded-lg bg-white/10 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/20'
                 >
@@ -176,9 +178,9 @@ const AdminLoyaltyPage = () => {
 
               {isLoadingHistory ? (
                 <div className='flex flex-col gap-4'>
-                  {Array.from({ length: 4 }).map((_, i) => (
+                  {['first', 'second', 'third', 'fourth'].map(slot => (
                     <div
-                      key={i}
+                      key={slot}
                       className='h-16 w-full animate-pulse rounded-lg bg-white/5'
                     />
                   ))}

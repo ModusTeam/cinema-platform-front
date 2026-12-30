@@ -7,8 +7,8 @@ import {
   MapPin,
   Ticket,
 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '@/features/auth/model/AuthContext'
 import { useCheckoutPreview } from '@/features/booking/api/useCheckoutPreview'
 import {
@@ -33,6 +33,8 @@ import { GridLoader } from '@/shared/ui/GridLoader'
 import UnavailableState from '@/shared/ui/UnavailableState'
 
 const BookingPage = () => {
+  const location = useLocation()
+  const openedLocation = useRef<string | null>(null)
   const { id } = useParams<{ id: string }>()
   const { user, isLoading: isAuthLoading } = useAuth()
   const navigate = useNavigate()
@@ -78,6 +80,22 @@ const BookingPage = () => {
   const loyaltyQuery = useLoyalty()
   const loyaltyPoints = loyaltyQuery.data?.points ?? 0
   const isLoyaltyDisabled = loyaltyQuery.isError || loyaltyPoints <= 0
+  const requestedSession = new URLSearchParams(location.search).get('sessionId')
+
+  useEffect(() => {
+    if (
+      !user ||
+      !requestedSession ||
+      step !== 1 ||
+      openedLocation.current === location.key
+    )
+      return
+    const selected = sessions.find(session => session.id === requestedSession)
+    if (!selected) return
+    openedLocation.current = location.key
+    selectSession(selected)
+  }, [location.key, requestedSession, selectSession, sessions, step, user])
+
   const selectedSeatIds = useMemo(
     () => selectedSeats.map(seat => seat.id),
     [selectedSeats],
@@ -109,9 +127,12 @@ const BookingPage = () => {
 
   useEffect(() => {
     if (!isAuthLoading && !user) {
-      navigate('/auth/login', { replace: true })
+      navigate('/auth/login', {
+        replace: true,
+        state: { from: location.pathname + location.search },
+      })
     }
-  }, [user, isAuthLoading, navigate])
+  }, [user, isAuthLoading, navigate, location.pathname, location.search])
 
   useEffect(() => {
     window.scrollTo({

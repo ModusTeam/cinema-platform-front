@@ -2,9 +2,9 @@ export const bookingCopy = {
   success: {
     title: 'Оплата успішна!',
     description:
-      'Ваші квитки успішно заброньовані. Ми надіслали підтвердження на вашу електронну пошту.',
-    profile: 'Go to profile',
-    home: 'Go to home',
+      'Квитки доступні в особистому кабінеті.',
+    profile: 'Перейти до квитків',
+    home: 'На головну',
   },
   checkout: {
     title: 'Ваше замовлення',
@@ -15,10 +15,10 @@ export const bookingCopy = {
     previewUnavailable: 'Не вдалося завантажити попередній розрахунок',
     cannotCheckout:
       'Неможливо оформити замовлення. Перевірте обрані місця та параметри знижок.',
-    baseTickets: 'Base tickets',
-    goldDiscount: 'Gold upgrade discount',
-    loyaltyDiscount: 'Loyalty discount',
-    total: 'Total',
+    baseTickets: 'Вартість квитків',
+    goldDiscount: 'Знижка GOLD',
+    loyaltyDiscount: 'Знижка за бали',
+    total: 'До сплати',
     pay: 'Оплатити замовлення',
     backToSeats: 'Назад до місць',
   },

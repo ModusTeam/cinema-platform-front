@@ -15,7 +15,7 @@ import { useSeatOccupancy } from './useSeatOccupancy'
 import type { Hall, Seat } from '@/entities/hall/model/hall.types'
 import { moviesService } from '@/entities/movie/api/movies.service'
 import { sessionsService } from '@/entities/session/api/sessions.service'
-import type { Session } from '@/entities/session/model/session.types'
+import { canBookSession, type Session } from '@/entities/session/model/session.types'
 import { useAuth } from '@/features/auth/model/AuthContext'
 import { isAxiosError } from 'axios'
 import { bookingService, checkoutMutation } from '@/features/booking/api/booking.service'
@@ -36,10 +36,11 @@ export const useBooking = (movieId?: string) => {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   )
+  const trackingSeats = step === 2 || step === 3
   const occupancy = useSeatOccupancy(
     selectedSessionId,
     user?.id,
-    step === 2 || step === 3,
+    trackingSeats,
   )
   const { refresh: refreshOccupancy } = occupancy
   const selection = useMemo(
@@ -50,7 +51,7 @@ export const useBooking = (movieId?: string) => {
         refresh: refreshOccupancy,
         warn: key => toast.warning(bookingCopy.availability[key]),
       }),
-    [selectedSessionId, user?.id, refreshOccupancy, toast.warning],
+    [selectedSessionId, refreshOccupancy, toast.warning],
   )
   const orderAttempt = useRef(false)
   const currentSelection = useRef(selection)
@@ -101,7 +102,7 @@ export const useBooking = (movieId?: string) => {
     enabled: !!movieId,
     select: data =>
       data
-        .filter(s => new Date(s.startTime) > new Date())
+        .filter(s => canBookSession(s))
         .sort(
           (a, b) =>
             new Date(a.startTime).getTime() - new Date(b.startTime).getTime(),
@@ -126,7 +127,7 @@ export const useBooking = (movieId?: string) => {
   })
 
   useEffect(() => {
-    if (!selectedSessionId || step === 1 || step === 4) return
+    if (!selectedSessionId || !trackingSeats) return
     let active = true
     const refresh = () => {
       if (active) void refreshOccupancy()
@@ -142,7 +143,7 @@ export const useBooking = (movieId?: string) => {
       ticketHub.onSynchronized = null
       void ticketHub.stopConnection()
     }
-  }, [selectedSessionId, step === 1 || step === 4, refreshOccupancy])
+  }, [selectedSessionId, trackingSeats, refreshOccupancy])
 
   const createOrderMutation = useMutation(checkoutMutation)
 
