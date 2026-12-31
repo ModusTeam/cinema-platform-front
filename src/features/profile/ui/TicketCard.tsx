@@ -1,3 +1,4 @@
+import ReservationPayment from '@/features/booking/ui/ReservationPayment'
 import { QRCodeSVG } from 'qrcode.react'
 import { useId, useRef, useState } from 'react'
 import {
@@ -41,6 +42,7 @@ export default function TicketCard({
     <article
       aria-labelledby={titleId}
       className='digital-ticket'
+      data-order-id={order.id}
       data-order-status={order.status}
     >
       <div className='grid min-w-0 lg:grid-cols-[minmax(0,1fr)_11rem]'>
@@ -125,7 +127,9 @@ export default function TicketCard({
             Cinema.
           </span>
           <div>
-            <p className='account-label'>Сплачено</p>
+            <p className='account-label'>
+              {order.status === OrderStatus.Pending ? 'До сплати' : 'Сплачено'}
+            </p>
             <p className='mt-1 text-2xl tabular-nums'>
               {order.totalPrice.toLocaleString('uk-UA')} ₴
             </p>
@@ -137,6 +141,9 @@ export default function TicketCard({
           </p>
         </div>
       </div>
+      {!isHistory && order.status === OrderStatus.Pending && (
+        <ReservationPayment order={order} />
+      )}
       <details
         ref={detailsRef}
         onToggle={event => setExpanded(event.currentTarget.open)}

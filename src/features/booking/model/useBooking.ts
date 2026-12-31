@@ -13,7 +13,11 @@ import { moviesService } from '@/entities/movie/api/movies.service'
 import { sessionsService } from '@/entities/session/api/sessions.service'
 import type { Session } from '@/entities/session/model/session.types'
 import { useAuth } from '@/features/auth/model/AuthContext'
-import { bookingService } from '@/features/booking/api/booking.service'
+import { replacementQuote } from './reservation'
+import {
+  bookingService,
+  checkoutMutation,
+} from '@/features/booking/api/booking.service'
 import { ticketHub } from '@/features/booking/api/signalr.service'
 import { normalizeId } from '@/shared/lib/normalizeId'
 import { useToast } from '@/shared/ui/toast/ToastContext'
@@ -27,13 +31,6 @@ import {
 } from '../lib/sessionHandoff'
 import { SeatSelection } from './seatSelection'
 import { useSeatOccupancy } from './useSeatOccupancy'
-
-interface CreateOrderPayload {
-  sessionId: string
-  seatIds: string[]
-  useLoyaltyPoints: boolean
-  applyGoldUpgrade: boolean
-}
 
 interface BookingQueryData {
   session: Session
@@ -55,10 +52,12 @@ export const useBooking = (movieId: string, handoffId?: string) => {
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(
     null,
   )
+  const [recovery, setRecovery] =
+    useState<ReturnType<typeof replacementQuote>>(null)
   const occupancy = useSeatOccupancy(
     selectedSessionId,
     user?.id,
-    step === 2 || step === 3,
+    !recovery && (step === 2 || step === 3),
   )
   const { refresh: refreshOccupancy } = occupancy
   const selection = useMemo(
@@ -171,7 +170,7 @@ export const useBooking = (movieId: string, handoffId?: string) => {
     staleTime: 0,
   })
 
-  const hubActive = step === 2 || step === 3
+  const hubActive = !recovery && (step === 2 || step === 3)
   useEffect(() => {
     if (!selectedSessionId || !hubActive) return
     let active = true
@@ -191,13 +190,7 @@ export const useBooking = (movieId: string, handoffId?: string) => {
     }
   }, [selectedSessionId, hubActive, refreshOccupancy])
 
-  const createOrderMutation = useMutation({
-    mutationFn: (payload: CreateOrderPayload) =>
-      bookingService.createOrder({
-        ...payload,
-        paymentToken: 'test_token',
-      }),
-  })
+  const createOrderMutation = useMutation(checkoutMutation)
 
   const occupancyById = new Map(
     occupancy.data?.seats.map(seat => [normalizeId(seat.id), seat]),
@@ -272,6 +265,7 @@ export const useBooking = (movieId: string, handoffId?: string) => {
       !bookingData ||
       !isBookableSession(bookingData.session, movieId) ||
       !matchesCheckoutPreview(preview, request) ||
+      !preview.quoteId ||
       !preview.canCheckout ||
       (useLoyaltyPoints && !preview.loyaltyPoints.applied) ||
       (applyGoldUpgrade && !preview.goldUpgrade.applied) ||
@@ -308,6 +302,8 @@ export const useBooking = (movieId: string, handoffId?: string) => {
         return
       owner.setSubmitting(true)
       const createdOrderId = await createOrderMutation.mutateAsync({
+        quoteId: preview.quoteId,
+        paymentToken: 'test_token',
         sessionId,
         seatIds: seats.seats.map(seat => seat.id),
         useLoyaltyPoints,
@@ -327,6 +323,13 @@ export const useBooking = (movieId: string, handoffId?: string) => {
       }
     } catch (error: unknown) {
       if (currentSelection.current === owner && owner.isActive()) {
+        const replacement = replacementQuote(error)
+        if (replacement) {
+          owner.complete()
+          setRecovery(replacement)
+          void queryClient.invalidateQueries({ queryKey: ['my-orders'] })
+          return
+        }
         const unknown =
           isAxiosError(error) &&
           (!error.response || error.response.status >= 500)
@@ -354,6 +357,7 @@ export const useBooking = (movieId: string, handoffId?: string) => {
 
   return {
     step,
+    recovery,
     orderId,
     orderError,
     orderOutcomeUnknown,

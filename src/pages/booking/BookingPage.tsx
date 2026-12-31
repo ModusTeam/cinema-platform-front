@@ -1,3 +1,4 @@
+import ReservationPayment from '@/features/booking/ui/ReservationPayment'
 import { ArrowLeft, CalendarX } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
@@ -44,7 +45,7 @@ const BookingExperience = ({ movieId }: { movieId: string }) => {
   const options = useCheckoutOptions(
     selectedSession?.id ?? '',
     selectedSeats,
-    step === 3,
+    !booking.recovery && step === 3,
   )
   const reducedMotion = useMotionPreference()
   const stepRegion = useRef<HTMLDivElement>(null)
@@ -75,6 +76,21 @@ const BookingExperience = ({ movieId }: { movieId: string }) => {
   }, [step, booking.isLoading, booking.isResolvingHandoff])
 
   if (booking.isLoading || booking.isResolvingHandoff) return <BookingLoading />
+  if (booking.recovery) {
+    return (
+      <section className='mx-auto max-w-xl space-y-5 px-4 py-16 text-[var(--text-main)]'>
+        <h1 className='text-2xl font-bold'>{movie?.title}</h1>
+        <p>Оновлена пропозиція для вашого бронювання</p>
+        <ReservationPayment
+          initial={booking.recovery}
+          sessionStart={selectedSession?.startTime}
+        />
+        <Link to='/profile' className='inline-block underline'>
+          Перейти до кабінету
+        </Link>
+      </section>
+    )
+  }
   if (!movie)
     return <UnavailableState onRetry={() => void booking.refetchMovie()} />
 

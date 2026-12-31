@@ -1,5 +1,5 @@
 import type { Session } from '@/entities/session/model/session.types'
-import { SessionStatus } from '@/entities/session/model/session.types'
+import { canBookSession } from '@/entities/session/model/session.types'
 import { normalizeId } from '@/shared/lib/normalizeId'
 
 export const readSessionHandoff = (state: unknown): string | undefined => {
@@ -16,8 +16,7 @@ export const isBookableSession = (
   now = Date.now(),
 ) =>
   normalizeId(session.movieId) === normalizeId(movieId) &&
-  session.status === SessionStatus.Scheduled &&
-  new Date(session.startTime).getTime() > now
+  canBookSession(session, now)
 
 export const validateSessionHandoff = (
   session: Session,

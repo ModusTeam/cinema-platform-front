@@ -1,4 +1,4 @@
-import { type Session, SessionStatus } from '../model/session.types'
+import { type Session, canBookSession } from '../model/session.types'
 import { localDateKey } from './sessionDates'
 
 export function selectDailySessions(
@@ -14,8 +14,7 @@ export function selectDailySessions(
       const start = new Date(session.startTime)
       if (
         seen.has(id) ||
-        session.status !== SessionStatus.Scheduled ||
-        !(start.getTime() > now) ||
+        !canBookSession(session, now) ||
         localDateKey(start) !== date ||
         (movieId && session.movieId.toLowerCase() !== movieId.toLowerCase())
       )

@@ -1,2 +1,2 @@
-// Display fallback retained until the backend supplies a base price.
-export const DEFAULT_SESSION_PRICE = 150
+export const sessionPriceLabel = (price?: number) =>
+  price == null ? 'Ціна після вибору місця' : `${price} ₴`

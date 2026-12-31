@@ -39,7 +39,8 @@ const BookingCheckout = ({
     formatCheckoutAmount(value, preview?.currency ?? '')
   const canSubmit =
     canCheckout &&
-    !!preview?.canCheckout &&
+    !!preview?.quoteId &&
+    !!preview.canCheckout &&
     !options.isLoading &&
     !options.isError &&
     !outcomeUnknown &&

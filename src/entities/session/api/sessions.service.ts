@@ -14,6 +14,7 @@ interface SessionDto {
   id: string
   movieId: string
   hallId: string
+  salesOpenAt?: string | null
   startTime: string
   endTime?: string
   status?: string
@@ -27,6 +28,7 @@ const mapSession = (session: SessionDto): Session => ({
   id: session.id,
   movieId: session.movieId,
   hallId: session.hallId,
+  salesOpenAt: session.salesOpenAt,
   startTime: session.startTime,
   endTime: session.endTime || session.startTime,
   status: session.status || SessionStatus.Scheduled,
@@ -93,6 +95,7 @@ export const sessionsService = {
 
     return {
       id: data.id,
+      salesOpenAt: data.salesOpenAt,
       startTime: data.startTime,
       endTime: data.endTime,
       status: data.status,

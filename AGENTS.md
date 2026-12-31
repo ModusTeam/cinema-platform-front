@@ -502,6 +502,13 @@ that should be verified.
   Benefits and the older loyalty checkout preview adapter remain placeholders;
   booking amounts come from `/orders/checkout-preview`.
 
+## Review checks
+
+- Confirm payment against the matching order ID and server status before displaying success. Keep the original idempotency key for a retry of the same operation.
+- Test time-dependent availability across the sales boundary without a reload. Refresh data at the query owner and keep formatters pure.
+- Use the shared notification API and theme tokens. Check keyboard access, label associations and a single main landmark in the composed page.
+- Verify the latest PR commit and Sonar project key. Record skipped reviews separately. Split large independent changes where practical and review uncovered files manually. Preserve coverage thresholds.
+
 ---
 
 Last updated: 2026-10-28

@@ -17,7 +17,12 @@ const FILTERS = [
 export const useHomeMovies = () => {
   const [activeFilter, setActiveFilter] = useState('all')
 
-  const { data: movies = [], isLoading, isError, refetch } = useQuery({
+  const {
+    data: movies = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['home-movies-aggregated'],
     queryFn: async () => {
       const [moviesData, allSessions, hallsData] = await Promise.all([
@@ -28,7 +33,9 @@ export const useHomeMovies = () => {
 
       return addMovieSessionMetadata(moviesData, allSessions, hallsData)
     },
-    staleTime: 5 * 60 * 1000,
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   })
 
   const filteredMovies = movies.filter(movie => {
